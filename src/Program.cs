@@ -65,7 +65,7 @@ namespace RStickMouse
 
             if (argv.Contains("--restore"))
             {
-                string msg = HiddenState.RestoreFromFile() ?? "Программа ничего не прятала — геймпад и так виден играм.";
+                string msg = HiddenState.RestoreFromFile() ?? "Nothing was hidden — games can already see the gamepad.";
                 MessageBox.Show(msg, "RStickMouse", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return 0;
             }
@@ -76,7 +76,7 @@ namespace RStickMouse
                 if (!created)
                 {
                     if (!argv.Contains("--autostart"))
-                        MessageBox.Show("RStickMouse уже запущен — значок в трее (возле часов).", "RStickMouse",
+                        MessageBox.Show("RStickMouse is already running — see the tray icon (near the clock).", "RStickMouse",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return 0;
                 }
@@ -119,11 +119,11 @@ namespace RStickMouse
             catch (Win32Exception ex)
             {
                 if (ex.NativeErrorCode != 1223) // 1223 = the user cancelled the UAC prompt
-                    MessageBox.Show("Не удалось запустить с правами администратора: " + ex.Message, "RStickMouse");
+                    MessageBox.Show("Failed to start with admin rights: " + ex.Message, "RStickMouse");
                 else
                     MessageBox.Show(
-                        "RStickMouse нужны права администратора: чтобы прятать геймпад через HidHide " +
-                        "и чтобы мышь работала в играх, запущенных от администратора.",
+                        "RStickMouse needs admin rights to hide the gamepad via HidHide " +
+                        "and so the mouse works in games running as administrator.",
                         "RStickMouse", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return 1;
             }

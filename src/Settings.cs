@@ -91,7 +91,7 @@ namespace RStickMouse
             new ComboOption("Back+RightThumb", "View + R3", (ushort)(Buttons.Back | Buttons.RightThumb)),
             new ComboOption("LeftThumb+RightThumb", "L3 + R3", (ushort)(Buttons.LeftThumb | Buttons.RightThumb)),
             new ComboOption("Back+Start", "View + Menu", (ushort)(Buttons.Back | Buttons.Start)),
-            new ComboOption("Off", "Выключено", 0),
+            new ComboOption("Off", "Off", 0),
         };
 
         public static ComboOption Find(string key)

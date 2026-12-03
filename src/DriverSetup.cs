@@ -131,15 +131,15 @@ namespace RStickMouse
             bool installed = ver != null || (d.ServiceName != null && ServiceExists(d.ServiceName));
             if (working)
             {
-                details = "Установлен" + (ver != null ? " (v" + ver + ")" : "");
+                details = "Installed" + (ver != null ? " (v" + ver + ")" : "");
                 return DriverState.Installed;
             }
             if (installed)
             {
-                details = "Установлен" + (ver != null ? " (v" + ver + ")" : "") + ", но не отвечает — перезагрузи ПК";
+                details = "Installed" + (ver != null ? " (v" + ver + ")" : "") + ", but not responding — reboot the PC";
                 return DriverState.NeedsReboot;
             }
-            details = "Не установлен";
+            details = "Not installed";
             return DriverState.NotInstalled;
         }
 
@@ -178,7 +178,7 @@ namespace RStickMouse
         public static string Download(string url, Action<int> progress)
         {
             if (!url.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Неожиданный адрес загрузки: " + url);
+                throw new InvalidOperationException("Unexpected download URL: " + url);
             string dir = Path.Combine(Path.GetTempPath(), "RStickMouse-setup");
             Directory.CreateDirectory(dir);
             string file = Path.Combine(dir, url.Substring(url.LastIndexOf('/') + 1));
@@ -238,7 +238,7 @@ namespace RStickMouse
             if (!enable)
             {
                 output = RunSchtasks("/Delete /TN \"" + TaskName + "\" /F", out code);
-                if (code != 0 && IsEnabled()) throw new InvalidOperationException("Не удалось убрать автозапуск: " + output);
+                if (code != 0 && IsEnabled()) throw new InvalidOperationException("Failed to remove autostart: " + output);
                 return;
             }
 
@@ -273,7 +273,7 @@ namespace RStickMouse
             try
             {
                 output = RunSchtasks("/Create /TN \"" + TaskName + "\" /XML \"" + tmp + "\" /F", out code);
-                if (code != 0) throw new InvalidOperationException("Не удалось включить автозапуск: " + output);
+                if (code != 0) throw new InvalidOperationException("Failed to enable autostart: " + output);
                 Log.Info("Autostart task created for " + exe);
             }
             finally

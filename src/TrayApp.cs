@@ -27,18 +27,18 @@ namespace RStickMouse
             _profile = new Profile(_settings);
 
             var menu = new ContextMenuStrip();
-            _miEnable = new ToolStripMenuItem("Включить профиль", null, (s, e) => SetEnabled(!_profile.Enabled));
+            _miEnable = new ToolStripMenuItem("Enable profile", null, (s, e) => SetEnabled(!_profile.Enabled));
             _miEnable.Font = new System.Drawing.Font(_miEnable.Font, System.Drawing.FontStyle.Bold);
-            _miMouseMode = new ToolStripMenuItem("Правый стик = мышь", null, (s, e) => ToggleMouseMode());
+            _miMouseMode = new ToolStripMenuItem("Right stick = mouse", null, (s, e) => ToggleMouseMode());
             menu.Items.Add(_miEnable);
             menu.Items.Add(_miMouseMode);
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Настройки…", null, (s, e) => ShowSettings());
-            menu.Items.Add("Установка драйверов…", null, (s, e) => ShowSetup());
-            menu.Items.Add("Открыть журнал", null, (s, e) => OpenLog());
+            menu.Items.Add("Settings…", null, (s, e) => ShowSettings());
+            menu.Items.Add("Driver setup…", null, (s, e) => ShowSetup());
+            menu.Items.Add("Open log", null, (s, e) => OpenLog());
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Вернуть геймпад играм (аварийно)", null, (s, e) => EmergencyRestore());
-            menu.Items.Add("Выход", null, (s, e) => ExitApp());
+            menu.Items.Add("Restore gamepad to games (emergency)", null, (s, e) => EmergencyRestore());
+            menu.Items.Add("Exit", null, (s, e) => ExitApp());
             menu.Opening += (s, e) => UpdateUi();
 
             _icon = new NotifyIcon();
@@ -60,7 +60,7 @@ namespace RStickMouse
 
             // Startup: undo leftovers of a crash, check drivers, optionally enable.
             string restored = HiddenState.RestoreFromFile();
-            if (restored != null) Balloon("Восстановление после сбоя", restored, ToolTipIcon.Warning);
+            if (restored != null) Balloon("Recovered after a crash", restored, ToolTipIcon.Warning);
 
             bool missing = !DriverSetup.IsReady(DriverSetup.ViGEm) ||
                            (_settings.HidePhysical && !DriverSetup.IsReady(DriverSetup.HidHide));
@@ -74,7 +74,7 @@ namespace RStickMouse
             }
             else if (!autostart)
             {
-                Balloon("RStickMouse запущен", "Двойной клик по значку — включить профиль. Правый клик — меню.", ToolTipIcon.Info);
+                Balloon("RStickMouse is running", "Double-click the icon to enable the profile. Right-click for the menu.", ToolTipIcon.Info);
             }
             UpdateUi();
         }
@@ -103,7 +103,7 @@ namespace RStickMouse
                 {
                     _busy = false;
                     _lastError = ok ? null : error;
-                    if (!ok) Balloon("Не удалось включить", error, ToolTipIcon.Error);
+                    if (!ok) Balloon("Failed to enable", error, ToolTipIcon.Error);
                     UpdateUi();
                 }, null);
             });
@@ -125,27 +125,27 @@ namespace RStickMouse
             if (_busy)
             {
                 state = TrayState.Waiting;
-                tip = "RStickMouse: подождите…";
+                tip = "RStickMouse: please wait…";
             }
             else if (!enabled)
             {
                 state = _lastError != null ? TrayState.Error : TrayState.Off;
-                tip = _lastError != null ? "RStickMouse: ошибка (см. журнал)" : "RStickMouse: выключен";
+                tip = _lastError != null ? "RStickMouse: error (see log)" : "RStickMouse: off";
             }
             else if (m == null || !m.PadConnected)
             {
                 state = TrayState.Waiting;
-                tip = "RStickMouse: жду геймпад";
+                tip = "RStickMouse: waiting for gamepad";
             }
             else if (m.MouseMode)
             {
                 state = TrayState.Mouse;
-                tip = "RStickMouse: правый стик = мышь";
+                tip = "RStickMouse: right stick = mouse";
             }
             else
             {
                 state = TrayState.Stick;
-                tip = "RStickMouse: правый стик = стик";
+                tip = "RStickMouse: right stick = stick";
             }
 
             if (state != _shownState)
@@ -155,7 +155,7 @@ namespace RStickMouse
             }
             if (_icon.Text != tip) _icon.Text = tip;
 
-            _miEnable.Text = _busy ? "Подождите…" : enabled ? "Выключить профиль" : "Включить профиль";
+            _miEnable.Text = _busy ? "Please wait…" : enabled ? "Disable profile" : "Enable profile";
             _miEnable.Enabled = !_busy;
             _miMouseMode.Enabled = enabled && m != null;
             _miMouseMode.Checked = m != null && m.MouseMode;
@@ -200,7 +200,7 @@ namespace RStickMouse
         private void OpenLog()
         {
             try { Process.Start("notepad.exe", "\"" + AppPaths.LogFile + "\""); }
-            catch (Exception ex) { Balloon("Журнал", ex.Message, ToolTipIcon.Error); }
+            catch (Exception ex) { Balloon("Log", ex.Message, ToolTipIcon.Error); }
         }
 
         private void EmergencyRestore()
@@ -214,7 +214,7 @@ namespace RStickMouse
                 try
                 {
                     if (_profile.Enabled) _profile.Disable(true);
-                    msg = HiddenState.RestoreFromFile() ?? "Программа ничего не прятала — геймпад и так виден играм.";
+                    msg = HiddenState.RestoreFromFile() ?? "Nothing was hidden — games can already see the gamepad.";
                 }
                 catch (Exception ex)
                 {
@@ -223,7 +223,7 @@ namespace RStickMouse
                 _ui.Post(__ =>
                 {
                     _busy = false;
-                    Balloon("Геймпад", msg, ToolTipIcon.Info);
+                    Balloon("Gamepad", msg, ToolTipIcon.Info);
                     UpdateUi();
                 }, null);
             });
@@ -252,7 +252,7 @@ namespace RStickMouse
         private void ExitApp()
         {
             _uiTimer.Stop();
-            _icon.Text = "RStickMouse: выход…";
+            _icon.Text = "RStickMouse: exiting…";
             try { _profile.Disable(true); }
             catch (Exception ex) { Log.Error("Disable on exit: " + ex); }
             SystemEvents.SessionEnding -= OnSessionEnding;

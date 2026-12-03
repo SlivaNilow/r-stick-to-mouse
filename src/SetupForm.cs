@@ -25,7 +25,7 @@ namespace RStickMouse
 
         public SetupForm()
         {
-            Text = "RStickMouse — установка драйверов";
+            Text = "RStickMouse — driver setup";
             Font = new Font("Segoe UI", 9f);
             AutoScaleMode = AutoScaleMode.Font;
             StartPosition = FormStartPosition.CenterScreen;
@@ -46,19 +46,19 @@ namespace RStickMouse
             Controls.Add(root);
 
             root.Controls.Add(MakeText(
-                "Для работы нужны два бесплатных драйвера. Кнопка «Установить» скачивает официальный установщик " +
-                "с GitHub разработчика и запускает его — дальше следуй его окну. После установки HidHide Windows " +
-                "может попросить перезагрузку.", false));
+                "Two free drivers are required. The \"Install\" button downloads the official installer " +
+                "from the developer's GitHub and runs it — then follow its window. After installing HidHide, Windows " +
+                "may ask for a reboot.", false));
 
-            AddStep(root, "Шаг 1. ViGEmBus — обязательно",
-                "Создаёт виртуальный геймпад Xbox 360. Игры видят его вместо настоящего: в него уходят все кнопки, " +
-                "триггеры и левый стик, а правый стик всегда в нуле.", DriverSetup.ViGEm);
-            AddStep(root, "Шаг 2. HidHide — обязательно",
-                "Прячет настоящий геймпад от игр, чтобы не было двойного ввода. Сама программа продолжает его видеть: " +
-                "она добавляет себя в белый список HidHide.", DriverSetup.HidHide);
-            AddStep(root, "Шаг 3. FakerInput — по желанию",
-                "Виртуальная мышь на уровне драйвера. Нужна, только если игра не реагирует на мышь от программы " +
-                "(так бывает с античитами). Без неё используется стандартный SendInput.", DriverSetup.FakerInput);
+            AddStep(root, "Step 1. ViGEmBus — required",
+                "Creates a virtual Xbox 360 gamepad. Games see it instead of the real one: it gets all buttons, " +
+                "triggers and the left stick, while the right stick stays centered.", DriverSetup.ViGEm);
+            AddStep(root, "Step 2. HidHide — required",
+                "Hides the real gamepad from games to prevent double input. The app itself can still read it: " +
+                "it adds itself to the HidHide allow list.", DriverSetup.HidHide);
+            AddStep(root, "Step 3. FakerInput — optional",
+                "A driver-level virtual mouse. Only needed if a game ignores the app's mouse input " +
+                "(happens with some anti-cheats). Without it, standard SendInput is used.", DriverSetup.FakerInput);
 
             var bottom = new FlowLayoutPanel();
             bottom.AutoSize = true;
@@ -71,7 +71,7 @@ namespace RStickMouse
             _progressText.AutoSize = true;
             _progressText.Margin = new Padding(8, 6, 8, 0);
             _done = new Button();
-            _done.Text = "Готово";
+            _done.Text = "Done";
             _done.AutoSize = true;
             _done.DialogResult = DialogResult.OK;
             bottom.Controls.Add(_done);
@@ -111,14 +111,14 @@ namespace RStickMouse
             var step = new Step();
             step.Info = info;
             step.Install = new Button();
-            step.Install.Text = "Установить";
+            step.Install.Text = "Install";
             step.Install.AutoSize = true;
             step.Install.Click += (s, e) => InstallAsync(step);
             step.Status = new Label();
             step.Status.AutoSize = true;
             step.Status.Margin = new Padding(8, 7, 8, 0);
             var link = new LinkLabel();
-            link.Text = "страница релизов";
+            link.Text = "releases page";
             link.AutoSize = true;
             link.Margin = new Padding(8, 7, 0, 0);
             link.LinkClicked += (s, e) => Process.Start(info.ReleasesPage);
@@ -139,7 +139,7 @@ namespace RStickMouse
                 step.Status.Text = details;
                 step.Status.ForeColor = state == DriverState.Installed ? Color.ForestGreen
                     : state == DriverState.NeedsReboot ? Color.DarkOrange : SystemColors.ControlText;
-                step.Install.Text = state == DriverState.NotInstalled ? "Установить" : "Переустановить";
+                step.Install.Text = state == DriverState.NotInstalled ? "Install" : "Reinstall";
                 step.Install.Enabled = !_busy;
             }
             _done.Enabled = !_busy;
@@ -152,7 +152,7 @@ namespace RStickMouse
             RefreshStatus();
             _progress.Visible = true;
             _progress.Value = 0;
-            _progressText.Text = "Ищу установщик " + step.Info.Name + "…";
+            _progressText.Text = "Looking for the installer of " + step.Info.Name + "…";
 
             var t = new Thread(() =>
             {
@@ -160,18 +160,18 @@ namespace RStickMouse
                 try
                 {
                     string url = DriverSetup.ResolveDownloadUrl(step.Info);
-                    Ui(() => _progressText.Text = "Скачиваю " + url.Substring(url.LastIndexOf('/') + 1) + "…");
+                    Ui(() => _progressText.Text = "Downloading " + url.Substring(url.LastIndexOf('/') + 1) + "…");
                     string file = DriverSetup.Download(url, p => Ui(() => _progress.Value = Math.Max(0, Math.Min(100, p))));
-                    Ui(() => _progressText.Text = "Жду завершения установщика…");
+                    Ui(() => _progressText.Text = "Waiting for the installer to finish…");
                     int code = DriverSetup.RunInstaller(file);
                     message = code == 0 || code == 3010 || code == 1641
-                        ? (code == 0 ? "Установщик завершился." : "Установлено, нужна перезагрузка.")
-                        : "Установщик завершился с кодом " + code + ".";
+                        ? (code == 0 ? "Installer finished." : "Installed, reboot required.")
+                        : "Installer exited with code " + code + ".";
                 }
                 catch (Exception ex)
                 {
                     Log.Error("Install " + step.Info.Name + ": " + ex);
-                    message = "Ошибка: " + ex.Message;
+                    message = "Error: " + ex.Message;
                 }
                 Ui(() =>
                 {

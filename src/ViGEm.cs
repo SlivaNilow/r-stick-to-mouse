@@ -55,7 +55,7 @@ namespace RStickMouse
         {
             List<string> paths = DeviceInterfaces.GetPaths(BusInterface);
             if (paths.Count == 0)
-                throw new InvalidOperationException("Драйвер ViGEmBus не найден. Установи его в окне «Установка драйверов».");
+                throw new InvalidOperationException("ViGEmBus driver not found. Install it in the Driver setup window.");
 
             int lastError = 0;
             foreach (string path in paths)
@@ -81,7 +81,7 @@ namespace RStickMouse
                 }
                 h.Dispose();
             }
-            throw new InvalidOperationException("Не удалось подключиться к ViGEmBus (код " + lastError + "). Переустанови драйвер.");
+            throw new InvalidOperationException("Failed to connect to ViGEmBus (code " + lastError + "). Reinstall the driver.");
         }
 
         public void Dispose()
@@ -145,10 +145,10 @@ namespace RStickMouse
                     }
 
                     Unplug(serial);
-                    throw new InvalidOperationException("ViGEmBus: виртуальный геймпад не перешёл в рабочее состояние (код " + err + ").");
+                    throw new InvalidOperationException("ViGEmBus: the virtual gamepad did not become ready (code " + err + ").");
                 }
             }
-            throw new InvalidOperationException("ViGEmBus: не удалось создать виртуальный геймпад (код " + lastError + ").");
+            throw new InvalidOperationException("ViGEmBus: failed to create the virtual gamepad (code " + lastError + ").");
         }
 
         public bool Submit(XInputGamepad g)

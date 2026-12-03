@@ -26,7 +26,7 @@
 
 1. Скачай `RStickMouse.exe` со страницы [Releases](https://github.com/SlivaNilow/r-stick-to-mouse/releases/latest) и положи в любую папку на локальном диске. Это один файл, установка не нужна. Либо собери сам: запусти `build.cmd`, получится `bin\RStickMouse.exe`. Нужен только .NET Framework 4.8, который уже есть в Windows 10/11; SDK и Visual Studio не нужны.
 2. Запусти `RStickMouse.exe` и подтверди запрос прав администратора. Они нужны для HidHide и чтобы мышь работала в играх, запущенных от администратора.
-3. Если драйверов нет, откроется окно **«Установка драйверов»**. Нажми «Установить» у ViGEmBus и HidHide: программа скачает официальные установщики с GitHub и запустит их. После HidHide может понадобиться перезагрузка.
+3. Если драйверов нет, откроется окно установки драйверов (**Driver setup**). Нажми **Install** у ViGEmBus и HidHide: программа скачает официальные установщики с GitHub и запустит их. После HidHide может понадобиться перезагрузка.
 4. Готово: профиль включается сам при запуске, и правый стик сразу двигает курсор.
 
 ## Использование
@@ -47,8 +47,10 @@
 
 ## Настройки
 
-- **Геймпад**: какой перехватывать (по умолчанию все найденные).
-- **Эмуляция мыши правым стиком** и **Отключить правый стик в игре**: две независимые галочки.
+Интерфейс программы на английском, в скобках указаны названия некоторых пунктов.
+
+- **Геймпад** (Gamepad): какой перехватывать (по умолчанию все найденные).
+- **Эмуляция мыши правым стиком** (Right stick mouse emulation) и **Отключить правый стик в игре** (Disable right stick in game): две независимые галочки.
 - **Скорость** по горизонтали и вертикали (точек в секунду при полном отклонении; по умолчанию 3800 и 1200), **мёртвая зона**, **кривая отклика**, **инверсия Y**.
 - **Частота опроса** 250 / 500 / 1000 Гц.
 - **Сочетание** для переключения стик ↔ мышь: View + R3, L3 + R3, View + Menu или выключено.
@@ -64,7 +66,7 @@
 Перед каждым изменением HidHide программа записывает, что именно меняет. Поэтому:
 
 - при следующем запуске она сама вернёт всё, что спрятала;
-- кнопка **«Вернуть геймпад играм»** в окне настроек (или тот же пункт в меню трея) делает это вручную;
+- кнопка **Restore gamepad to games** в окне настроек (или тот же пункт в меню трея) делает это вручную;
 - без запуска интерфейса: `RStickMouse.exe --restore` (или `restore.cmd`, если собирал из исходников).
 
 Программа убирает только свои записи. Твои собственные настройки HidHide (например, оставшиеся от DS4Windows) она не трогает.
@@ -137,14 +139,12 @@ The tray icon color shows the state: **green** — right stick is a mouse, **blu
 
 The settings window shows the live stick position and the deadzone. Files live in `%APPDATA%\RStickMouse\` (`settings.ini`, `log.txt`).
 
-The UI is in Russian for now.
-
 ### If the app crashed and the pad disappeared from games
 
 The app journals every HidHide change before making it, so:
 
 - simply start the app again: it undoes whatever it hid;
-- or press **"Вернуть геймпад играм"** (Restore gamepad to games) in the settings window or tray menu;
+- or press **Restore gamepad to games** in the settings window or tray menu;
 - or run `RStickMouse.exe --restore`.
 
 Only the app's own HidHide entries are removed; your own HidHide config (e.g. left over from DS4Windows) is not touched.

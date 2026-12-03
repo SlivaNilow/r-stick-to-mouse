@@ -44,7 +44,7 @@ namespace RStickMouse
             _original = current.Clone();
             _edit = current.Clone();
 
-            Text = "RStickMouse — настройки";
+            Text = "RStickMouse — settings";
             Font = new Font("Segoe UI", 9f);
             AutoScaleMode = AutoScaleMode.Font;
             StartPosition = FormStartPosition.CenterScreen;
@@ -69,36 +69,36 @@ namespace RStickMouse
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70));
             outer.Controls.Add(grid, 0, 0);
 
-            _pad = AddCombo(grid, "Геймпад", new object[0]);
-            _mouseEmu = AddCheck(grid, "Эмуляция мыши правым стиком");
-            _blockStick = AddCheck(grid, "Отключить правый стик в игре (игра видит его в нуле)");
-            _speedX = AddSlider(grid, "Скорость по горизонтали", 100, 8000, 50, out _speedXVal);
-            _speedY = AddSlider(grid, "Скорость по вертикали", 100, 8000, 50, out _speedYVal);
-            _deadzone = AddSlider(grid, "Мёртвая зона", 0, 40, 1, out _deadzoneVal);
-            _curve = AddSlider(grid, "Кривая отклика", 10, 30, 1, out _curveVal);
+            _pad = AddCombo(grid, "Gamepad", new object[0]);
+            _mouseEmu = AddCheck(grid, "Right stick mouse emulation");
+            _blockStick = AddCheck(grid, "Disable right stick in game (game sees it centered)");
+            _speedX = AddSlider(grid, "Horizontal speed", 100, 8000, 50, out _speedXVal);
+            _speedY = AddSlider(grid, "Vertical speed", 100, 8000, 50, out _speedYVal);
+            _deadzone = AddSlider(grid, "Deadzone", 0, 40, 1, out _deadzoneVal);
+            _curve = AddSlider(grid, "Response curve", 10, 30, 1, out _curveVal);
 
-            _invertY = AddCheck(grid, "Инвертировать вертикаль");
-            _poll = AddCombo(grid, "Частота опроса", new object[] { "250 Гц", "500 Гц", "1000 Гц" });
-            _combo = AddCombo(grid, "Переключить стик ↔ мышь", ComboOption.All);
-            _output = AddCombo(grid, "Вывод мыши", new object[]
+            _invertY = AddCheck(grid, "Invert Y");
+            _poll = AddCombo(grid, "Polling rate", new object[] { "250 Hz", "500 Hz", "1000 Hz" });
+            _combo = AddCombo(grid, "Toggle stick ↔ mouse", ComboOption.All);
+            _output = AddCombo(grid, "Mouse output", new object[]
             {
-                "Авто (FakerInput, если установлен)",
-                "SendInput (стандартный)",
-                "FakerInput (драйвер)"
+                "Auto (FakerInput if installed)",
+                "SendInput (standard)",
+                "FakerInput (driver)"
             });
-            _startMouse = AddCheck(grid, "При включении стик сразу работает как мышь");
-            _hide = AddCheck(grid, "Прятать настоящий геймпад от игр (рекомендуется)");
-            _enableOnStart = AddCheck(grid, "Включать профиль при запуске программы");
-            _autostart = AddCheck(grid, "Запускать вместе с Windows");
+            _startMouse = AddCheck(grid, "Start in mouse mode when enabled");
+            _hide = AddCheck(grid, "Hide the real gamepad from games (recommended)");
+            _enableOnStart = AddCheck(grid, "Enable profile on app start");
+            _autostart = AddCheck(grid, "Start with Windows");
 
             var hint = new Label();
             hint.AutoSize = true;
             hint.MaximumSize = new Size(560, 0);
             hint.ForeColor = SystemColors.GrayText;
             hint.Margin = new Padding(3, 10, 3, 3);
-            hint.Text = "Скорость — сколько точек в секунду мышь проходит при полном отклонении стика. " +
-                        "Кривая больше 1.0 даёт точное наведение при малом отклонении. " +
-                        "Изменения применяются сразу; выбор геймпада и «Прятать геймпад» — со следующего включения профиля.";
+            hint.Text = "Speed is how many counts per second the mouse moves at full stick deflection. " +
+                        "A curve above 1.0 gives finer aim at small deflection. " +
+                        "Changes apply instantly; gamepad choice and \"Hide the real gamepad\" apply the next time the profile is enabled.";
             grid.Controls.Add(hint, 0, grid.RowCount);
             grid.SetColumnSpan(hint, 3);
             grid.RowCount++;
@@ -124,18 +124,18 @@ namespace RStickMouse
             buttons.AutoSize = true;
             buttons.Dock = DockStyle.Fill;
             buttons.Margin = new Padding(0, 10, 0, 0);
-            var ok = new Button { Text = "Сохранить", AutoSize = true };
-            var cancel = new Button { Text = "Отмена", AutoSize = true };
-            var defaults = new Button { Text = "По умолчанию", AutoSize = true };
+            var ok = new Button { Text = "Save", AutoSize = true };
+            var cancel = new Button { Text = "Cancel", AutoSize = true };
+            var defaults = new Button { Text = "Defaults", AutoSize = true };
             ok.Click += (s, e) => SaveAndClose();
             cancel.Click += (s, e) => Close();
             defaults.Click += (s, e) => ResetDefaults();
-            var restore = new Button { Text = "Вернуть геймпад играм", AutoSize = true };
+            var restore = new Button { Text = "Restore gamepad to games", AutoSize = true };
             restore.Click += (s, e) =>
             {
                 if (MessageBox.Show(this,
-                        "Профиль выключится, а из HidHide будут убраны записи, которые добавила программа. " +
-                        "Используй, если настоящий геймпад пропал из игр (например, после сбоя).\n\nПродолжить?",
+                        "The profile will turn off and the entries this app added to HidHide will be removed. " +
+                        "Use this if the real gamepad disappeared from games (e.g. after a crash).\n\nContinue?",
                         "RStickMouse", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                 var h = RestoreRequested;
                 if (h != null) h();
@@ -223,7 +223,7 @@ namespace RStickMouse
             _mouseEmu.Checked = s.MouseEmulation;
             _blockStick.Checked = s.BlockRightStick;
             _pad.Items.Clear();
-            _pad.Items.Add(new PadItem { Id = "", Title = "Все найденные (авто)" });
+            _pad.Items.Add(new PadItem { Id = "", Title = "All detected (auto)" });
             bool found = string.IsNullOrEmpty(s.PadId);
             try
             {
@@ -237,7 +237,7 @@ namespace RStickMouse
             {
                 Log.Error("Pad list: " + ex.Message);
             }
-            if (!found) _pad.Items.Add(new PadItem { Id = s.PadId, Title = "Не подключён: " + ShortId(s.PadId) });
+            if (!found) _pad.Items.Add(new PadItem { Id = s.PadId, Title = "Not connected: " + ShortId(s.PadId) });
             foreach (PadItem it in _pad.Items)
                 if (string.Equals(it.Id, s.PadId, StringComparison.OrdinalIgnoreCase)) _pad.SelectedItem = it;
             _poll.SelectedIndex = s.PollHz >= 1000 ? 2 : s.PollHz >= 500 ? 1 : 0;
@@ -343,15 +343,15 @@ namespace RStickMouse
             Mapper m = _profile.Mapper;
             if (!_profile.Enabled || m == null)
             {
-                _status.Text = "Профиль выключен.\nВключи его (двойной клик по значку в трее), чтобы видеть стик.";
+                _status.Text = "Profile is off.\nEnable it (double-click the tray icon) to see the stick.";
                 return;
             }
             _status.Text =
-                "Геймпад: " + (m.PadConnected ? "слот " + m.PhysicalSlot : "не найден") + "\n" +
-                "Виртуальный: " + (m.VirtualSlot >= 0 ? "слот " + m.VirtualSlot : "…") + "\n" +
-                "Режим стика: " + (m.MouseMode ? "мышь" : "стик") + "\n" +
-                "Мышь через: " + (m.Mouse != null ? m.Mouse.Name : "—") + "\n" +
-                "Скрыто: " + (_profile.HiddenSummary ?? "—");
+                "Gamepad: " + (m.PadConnected ? "slot " + m.PhysicalSlot : "not found") + "\n" +
+                "Virtual: " + (m.VirtualSlot >= 0 ? "slot " + m.VirtualSlot : "…") + "\n" +
+                "Stick mode: " + (m.MouseMode ? "mouse" : "stick") + "\n" +
+                "Mouse via: " + (m.Mouse != null ? m.Mouse.Name : "—") + "\n" +
+                "Hidden: " + (_profile.HiddenSummary ?? "—");
         }
 
         private void PaintPreview(object sender, PaintEventArgs e)

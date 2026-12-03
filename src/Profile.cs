@@ -75,7 +75,7 @@ namespace RStickMouse
                     }
                     else
                     {
-                        HiddenSummary = "скрытие выключено в настройках";
+                        HiddenSummary = "hiding is off in settings";
                     }
 
                     _target = new X360Target(_vigem);
@@ -202,7 +202,7 @@ namespace RStickMouse
                 if (pads.Count > 0 && !hh.Active) hh.Active = true;
             }
             HiddenSummary = pads.Count == 0
-                ? "геймпад не найден, жду подключения"
+                ? "gamepad not found, waiting for it"
                 : string.Join("; ", pads.Select(p => p.Description));
             return newlyHidden;
         }

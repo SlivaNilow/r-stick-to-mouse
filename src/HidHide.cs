@@ -49,8 +49,8 @@ namespace RStickMouse
             {
                 int err = Marshal.GetLastWin32Error();
                 if (err == Win32.ERROR_ACCESS_DENIED)
-                    throw new InvalidOperationException("HidHide: нет доступа (нужны права администратора, либо HidHide настраивается в другой программе).");
-                throw new InvalidOperationException("HidHide не найден или не запущен (код " + err + "). Установи его в окне «Установка драйверов»; после установки может понадобиться перезагрузка.");
+                    throw new InvalidOperationException("HidHide: access denied (admin rights are required, or HidHide is open in another program).");
+                throw new InvalidOperationException("HidHide not found or not running (code " + err + "). Install it in the Driver setup window; a reboot may be needed after installing.");
             }
             return new HidHideControl(h);
         }
@@ -79,7 +79,7 @@ namespace RStickMouse
                 int ret;
                 var buf = new byte[] { value ? (byte)1 : (byte)0 };
                 if (!Win32.DeviceIoControlSync(_handle, IoctlSetActive, buf, 1, null, 0, out ret, IntPtr.Zero))
-                    throw new Win32Exception(Marshal.GetLastWin32Error(), "HidHide: не удалось переключить скрытие");
+                    throw new Win32Exception(Marshal.GetLastWin32Error(), "HidHide: failed to toggle hiding");
             }
         }
 
@@ -132,7 +132,7 @@ namespace RStickMouse
         {
             string full = Path.GetFullPath(path);
             if (full.Length < 3 || full[1] != ':')
-                throw new InvalidOperationException("Программа должна запускаться с локального диска с буквой (сейчас: " + full + ").");
+                throw new InvalidOperationException("The app must run from a local drive with a drive letter (now: " + full + ").");
             var sb = new StringBuilder(1024);
             if (Win32.QueryDosDeviceW(full.Substring(0, 2), sb, sb.Capacity) == 0)
                 throw new Win32Exception(Marshal.GetLastWin32Error(), "QueryDosDevice " + full.Substring(0, 2));
@@ -144,7 +144,7 @@ namespace RStickMouse
             var buf = new byte[1];
             int ret;
             if (!Win32.DeviceIoControlSync(_handle, code, null, 0, buf, 1, out ret, IntPtr.Zero))
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "HidHide: запрос не выполнен");
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "HidHide: request failed");
             return buf[0];
         }
 
@@ -152,11 +152,11 @@ namespace RStickMouse
         {
             int required;
             if (!Win32.DeviceIoControlSync(_handle, code, null, 0, null, 0, out required, IntPtr.Zero))
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "HidHide: не удалось прочитать список");
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "HidHide: failed to read list");
             if (required <= 0) return new List<string>();
             var buf = new byte[required];
             if (!Win32.DeviceIoControlSync(_handle, code, null, 0, buf, buf.Length, out required, IntPtr.Zero))
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "HidHide: не удалось прочитать список");
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "HidHide: failed to read list");
             string all = Encoding.Unicode.GetString(buf, 0, Math.Min(required, buf.Length)).TrimEnd('\0');
             if (all.Trim().Length == 0) return new List<string>();
             return all.Split('\0').Where(x => x.Trim().Length > 0).ToList();
@@ -174,7 +174,7 @@ namespace RStickMouse
             byte[] buf = Encoding.Unicode.GetBytes(sb.ToString());
             int ret;
             if (!Win32.DeviceIoControlSync(_handle, code, buf, buf.Length, null, 0, out ret, IntPtr.Zero))
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "HidHide: не удалось записать список");
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "HidHide: failed to write list");
         }
 
         public void Dispose()
@@ -255,12 +255,12 @@ namespace RStickMouse
                 s.Undo(true);
                 Delete();
                 Log.Info("Recovered gamepad visibility from hidden-state file");
-                return "Доступ играм к настоящему геймпаду восстановлен.";
+                return "Games can see the real gamepad again.";
             }
             catch (Exception ex)
             {
                 Log.Error("Restore failed: " + ex);
-                return "Не удалось восстановить геймпад: " + ex.Message;
+                return "Failed to restore the gamepad: " + ex.Message;
             }
         }
     }
