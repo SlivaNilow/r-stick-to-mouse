@@ -35,6 +35,9 @@ namespace RStickMouse
         /// <summary>Raised with the new settings whenever the user changes something (live apply).</summary>
         public event Action<Settings> SettingsChanged;
 
+        /// <summary>The user asked to give the real pad back to games (emergency restore).</summary>
+        public event Action RestoreRequested;
+
         public SettingsForm(Profile profile, Settings current)
         {
             _profile = profile;
@@ -127,9 +130,20 @@ namespace RStickMouse
             ok.Click += (s, e) => SaveAndClose();
             cancel.Click += (s, e) => Close();
             defaults.Click += (s, e) => ResetDefaults();
+            var restore = new Button { Text = "Вернуть геймпад играм", AutoSize = true };
+            restore.Click += (s, e) =>
+            {
+                if (MessageBox.Show(this,
+                        "Профиль выключится, а из HidHide будут убраны записи, которые добавила программа. " +
+                        "Используй, если настоящий геймпад пропал из игр (например, после сбоя).\n\nПродолжить?",
+                        "RStickMouse", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                var h = RestoreRequested;
+                if (h != null) h();
+            };
             buttons.Controls.Add(cancel);
             buttons.Controls.Add(ok);
             buttons.Controls.Add(defaults);
+            buttons.Controls.Add(restore);
             outer.Controls.Add(buttons, 0, 1);
             outer.SetColumnSpan(buttons, 2);
             AcceptButton = ok;

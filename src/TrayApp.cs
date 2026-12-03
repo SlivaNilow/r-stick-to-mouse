@@ -174,6 +174,7 @@ namespace RStickMouse
                 _settings = s;
                 _profile.UpdateSettings(s);
             };
+            _settingsForm.RestoreRequested += EmergencyRestore;
             _settingsForm.FormClosed += (s, e) => _settingsForm = null;
             _settingsForm.Show();
             _settingsForm.Activate();
