@@ -173,6 +173,22 @@ namespace RStickMouse
         public uint HwProfile;
     }
 
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    internal struct SP_DEVINSTALL_PARAMS_W
+    {
+        public int cbSize;
+        public uint Flags;
+        public uint FlagsEx;
+        public IntPtr hwndParent;
+        public IntPtr InstallMsgHandler;
+        public IntPtr InstallMsgHandlerContext;
+        public IntPtr FileQueue;
+        public UIntPtr ClassInstallReserved;
+        public uint Reserved;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
+        public string DriverPath;
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     internal struct HIDD_ATTRIBUTES
     {
@@ -319,6 +335,13 @@ namespace RStickMouse
 
         [DllImport("setupapi.dll", SetLastError = true)]
         public static extern bool SetupDiCallClassInstaller(uint function, IntPtr set, ref SP_DEVINFO_DATA data);
+
+        [DllImport("setupapi.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        public static extern bool SetupDiGetDeviceInstallParamsW(IntPtr set, ref SP_DEVINFO_DATA data, ref SP_DEVINSTALL_PARAMS_W p);
+
+        public const uint DI_NEEDRESTART = 0x80;
+        public const uint DI_NEEDREBOOT = 0x100;
+        public const uint CM_DRP_ADDRESS = 0x1D;
 
         // CfgMgr32
         [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]

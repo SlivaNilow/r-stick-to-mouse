@@ -100,6 +100,17 @@ namespace RStickMouse
                     Log.Error("Restart failed for " + instanceId + ", code " + Marshal.GetLastWin32Error());
                     return false;
                 }
+                // If an app (e.g. a running game) holds the device open, Windows vetoes the stop, reports
+                // success anyway and just flags "restart needed". Then the app keeps reading the real pad.
+                var ip = new SP_DEVINSTALL_PARAMS_W();
+                ip.cbSize = Marshal.SizeOf(typeof(SP_DEVINSTALL_PARAMS_W));
+                if (!Win32.SetupDiGetDeviceInstallParamsW(set, ref data, ref ip))
+                    Log.Error("Restart: cannot read install params (size " + ip.cbSize + "), code " + Marshal.GetLastWin32Error());
+                else if ((ip.Flags & (Win32.DI_NEEDRESTART | Win32.DI_NEEDREBOOT)) != 0)
+                {
+                    Log.Info("Restart deferred by Windows (device in use, flags 0x" + ip.Flags.ToString("X") + "): " + instanceId);
+                    return CyclePort(dev);
+                }
                 Log.Info("Restarted device " + instanceId);
                 return true;
             }
@@ -107,6 +118,61 @@ namespace RStickMouse
             {
                 Win32.SetupDiDestroyDeviceInfoList(set);
             }
+        }
+
+        private static readonly Guid UsbHubInterface = new Guid("f18a0e88-c30c-11d0-8815-00a0c906bed8");
+        private const uint IOCTL_USB_HUB_CYCLE_PORT = 0x220444;
+
+        /// <summary>
+        /// Power-cycles the USB port the device hangs off, like unplugging and replugging it.
+        /// Unlike a restart this is a surprise removal, so no app can veto it and every open handle dies.
+        /// </summary>
+        public static bool CyclePort(uint dev)
+        {
+            List<string> hubs = DeviceInterfaces.GetPaths(UsbHubInterface);
+            uint cur = dev;
+            for (int depth = 0; depth < 8; depth++)
+            {
+                uint parent;
+                if (Win32.CM_Get_Parent(out parent, cur, 0) != CR_SUCCESS) break;
+                string parentId = GetId(parent);
+                if (parentId == null) break;
+                string key = parentId.Replace('\\', '#');
+                string hub = hubs.FirstOrDefault(h => h.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0);
+                if (hub != null)
+                {
+                    var buf = new byte[4];
+                    int len = buf.Length;
+                    uint type;
+                    if (Win32.CM_Get_DevNode_Registry_PropertyW(cur, Win32.CM_DRP_ADDRESS, out type, buf, ref len, 0) != CR_SUCCESS)
+                    {
+                        Log.Error("Cycle port: no port number for " + GetId(cur));
+                        return false;
+                    }
+                    uint port = BitConverter.ToUInt32(buf, 0);
+                    using (var h = Win32.CreateFileW(hub, 0x40000000 /* GENERIC_WRITE */, 3, IntPtr.Zero, 3, 0, IntPtr.Zero))
+                    {
+                        if (h.IsInvalid)
+                        {
+                            Log.Error("Cycle port: cannot open hub " + parentId + ", code " + Marshal.GetLastWin32Error());
+                            return false;
+                        }
+                        var p = new byte[8]; // USB_CYCLE_PORT_PARAMS { ULONG ConnectionIndex; ULONG StatusReturned; }
+                        BitConverter.GetBytes(port).CopyTo(p, 0);
+                        int got;
+                        if (!Win32.DeviceIoControlSync(h, IOCTL_USB_HUB_CYCLE_PORT, p, p.Length, p, p.Length, out got, IntPtr.Zero))
+                        {
+                            Log.Error("Cycle port failed: hub " + parentId + " port " + port + ", code " + Marshal.GetLastWin32Error());
+                            return false;
+                        }
+                    }
+                    Log.Info("Cycled USB port " + port + " of " + parentId + " (" + GetId(cur) + ")");
+                    return true;
+                }
+                cur = parent;
+            }
+            Log.Error("Cycle port: no USB hub above " + GetId(dev));
+            return false;
         }
 
         private static IEnumerable<uint> EnumClass(Guid classGuid)
