@@ -11,8 +11,8 @@ using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("RStickMouse")]
 [assembly: System.Reflection.AssemblyProduct("RStickMouse")]
-[assembly: System.Reflection.AssemblyVersion("1.0.2.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.2.0")]
+[assembly: System.Reflection.AssemblyVersion("1.0.3.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.3.0")]
 
 namespace RStickMouse
 {
